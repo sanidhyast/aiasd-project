@@ -1,0 +1,488 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "AI-Based Attendance Management System API",
+    "description": "Interactive API Documentation & Testing Console (SRS v1.0 compliant). Use the **Authorize** button to add your JWT Bearer token for protected endpoints.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "Local Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Enter your JWT token obtained from `/api/auth/login`"
+      }
+    },
+    "schemas": {
+      "UnifiedLogin": {
+        "type": "object",
+        "required": ["identifier", "password"],
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "example": "ADMIN",
+            "description": "USN for students, Employee ID for teachers, or 'ADMIN' for system administrator"
+          },
+          "password": {
+            "type": "string",
+            "example": "12345",
+            "description": "Account password"
+          }
+        }
+      },
+      "StudentRegister": {
+        "type": "object",
+        "required": ["name", "usn", "email", "branch", "roll_number", "semester", "division", "password"],
+        "properties": {
+          "name": { "type": "string", "example": "Alice Johnson" },
+          "usn": { "type": "string", "example": "1AB21CS001" },
+          "email": { "type": "string", "example": "alice@college.edu" },
+          "branch": { "type": "string", "example": "Computer Science" },
+          "roll_number": { "type": "string", "example": "001" },
+          "semester": { "type": "string", "example": "5" },
+          "division": { "type": "string", "example": "A" },
+          "password": { "type": "string", "example": "Alice@123" }
+        }
+      },
+      "TeacherRegisterRequest": {
+        "type": "object",
+        "required": ["employee_id", "name", "email", "courses", "id_photo_base64"],
+        "properties": {
+          "employee_id": { "type": "string", "example": "EMP101" },
+          "name": { "type": "string", "example": "Dr. Robert Smith" },
+          "email": { "type": "string", "example": "robert@college.edu" },
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string", "example": "Artificial Intelligence" },
+                "code": { "type": "string", "example": "CS501" }
+              }
+            }
+          },
+          "id_photo_base64": { "type": "string", "example": "data:image/jpeg;base64,..." }
+        }
+      },
+      "FaceUpload": {
+        "type": "object",
+        "required": ["image_base64"],
+        "properties": {
+          "image_base64": { "type": "string", "description": "Base64 encoded student selfie image" }
+        }
+      },
+      "SessionCreate": {
+        "type": "object",
+        "required": ["semester", "division", "lecture", "time_from", "time_to"],
+        "properties": {
+          "semester": { "type": "string", "example": "5" },
+          "division": { "type": "string", "example": "A" },
+          "lecture": { "type": "string", "example": "Artificial Intelligence" },
+          "course_code": { "type": "string", "example": "CS501" },
+          "branch": { "type": "string", "example": "CSE" },
+          "time_from": { "type": "string", "example": "10:00" },
+          "time_to": { "type": "string", "example": "11:00" }
+        }
+      },
+      "RecognizeRequest": {
+        "type": "object",
+        "required": ["images_base64"],
+        "properties": {
+          "images_base64": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "List of base64 classroom photographs"
+          },
+          "threshold": {
+            "type": "number",
+            "default": 0.40,
+            "example": 0.40,
+            "description": "Cosine similarity threshold (0.0 to 1.0)"
+          }
+        }
+      },
+      "SaveAttendance": {
+        "type": "object",
+        "required": ["entries"],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "student_id": { "type": "string", "example": "uuid-here" },
+                "status": { "type": "string", "enum": ["present", "absent"], "example": "present" }
+              }
+            }
+          }
+        }
+      },
+      "PasswordChange": {
+        "type": "object",
+        "required": ["new_password"],
+        "properties": {
+          "current_password": { "type": "string", "example": "OldPass@123" },
+          "new_password": { "type": "string", "example": "NewPass@456" }
+        }
+      },
+      "ForgotRequest": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": { "type": "string", "example": "student@college.edu" }
+        }
+      },
+      "ResetConfirm": {
+        "type": "object",
+        "required": ["email", "otp", "new_password"],
+        "properties": {
+          "email": { "type": "string", "example": "student@college.edu" },
+          "otp": { "type": "string", "example": "123456" },
+          "new_password": { "type": "string", "example": "NewPass@456" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/": {
+      "get": {
+        "summary": "Healthcheck API",
+        "description": "Returns backend status and service health.",
+        "responses": {
+          "200": { "description": "Backend is active" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Authentication (FR-01, FR-05)"],
+        "summary": "Unified Login",
+        "description": "Authenticates Students (USN), Teachers (Employee ID), or Admin ('ADMIN' / '12345').",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UnifiedLogin" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login successful. Returns JWT token and user profile." },
+          "401": { "description": "Invalid credentials" },
+          "403": { "description": "Teacher account pending approval" }
+        }
+      }
+    },
+    "/api/auth/register-student": {
+      "post": {
+        "tags": ["Authentication (FR-01, FR-05)"],
+        "summary": "Student Registration (FR-02)",
+        "description": "Registers a new student account.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StudentRegister" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Student registered successfully. Returns JWT token." },
+          "400": { "description": "USN already registered" }
+        }
+      }
+    },
+    "/api/auth/register-teacher-request": {
+      "post": {
+        "tags": ["Authentication (FR-01, FR-05)"],
+        "summary": "Teacher Registration Request (FR-03)",
+        "description": "Submits teacher registration for administrative approval.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TeacherRegisterRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Registration submitted for admin review." },
+          "400": { "description": "Employee ID already exists" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Authentication (FR-01, FR-05)"],
+        "summary": "Get Current User Profile",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Current user identity and role" },
+          "401": { "description": "Unauthorized / invalid token" }
+        }
+      }
+    },
+    "/api/auth/change-password": {
+      "post": {
+        "tags": ["Authentication (FR-01, FR-05)"],
+        "summary": "Change Password (FR-07)",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PasswordChange" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Password updated" },
+          "401": { "description": "Current password incorrect" }
+        }
+      }
+    },
+    "/api/auth/forgot-password": {
+      "post": {
+        "tags": ["Authentication (FR-01, FR-05)"],
+        "summary": "Forgot Password - Send OTP (FR-06)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ForgotRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OTP sent to registered email if found" }
+        }
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "tags": ["Authentication (FR-01, FR-05)"],
+        "summary": "Reset Password with OTP (FR-06)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ResetConfirm" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Password reset successfully" },
+          "400": { "description": "Invalid or expired OTP" }
+        }
+      }
+    },
+    "/api/upload-face": {
+      "post": {
+        "tags": ["Student Face Enrollment (FR-08)"],
+        "summary": "Student Face Enrollment (FR-08)",
+        "description": "Uploads selfie, extracts 512-d embedding, and links it to student account. Rejects non-face or solid color images.",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FaceUpload" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Face enrolled successfully" },
+          "400": { "description": "No face detected" },
+          "403": { "description": "Student access required" }
+        }
+      }
+    },
+    "/api/attendance/student": {
+      "get": {
+        "tags": ["Student Dashboard (FR-17, FR-18, FR-19)"],
+        "summary": "View My Attendance Statistics & Records",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Returns total, present, absent, percentage, and list of records." }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": ["Student Dashboard (FR-17, FR-18, FR-19)"],
+        "summary": "List Student Notifications",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Array of notifications" }
+        }
+      }
+    },
+    "/api/teachers/me": {
+      "get": {
+        "tags": ["Teacher Functions (FR-09, FR-20)"],
+        "summary": "Get Teacher Profile & Courses",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Teacher profile" }
+        }
+      }
+    },
+    "/api/sessions": {
+      "post": {
+        "tags": ["Attendance Sessions (FR-10, FR-11)"],
+        "summary": "Create Attendance Session (FR-10)",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SessionCreate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Session created" }
+        }
+      },
+      "get": {
+        "tags": ["Attendance Sessions (FR-10, FR-11)"],
+        "summary": "List Teacher Sessions (FR-11)",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "List of teacher's sessions" }
+        }
+      }
+    },
+    "/api/sessions/{session_id}/students": {
+      "get": {
+        "tags": ["Attendance Sessions (FR-10, FR-11)"],
+        "summary": "Get Class Roster for Session",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "List of students in this class" }
+        }
+      }
+    },
+    "/api/sessions/{session_id}/recognize": {
+      "post": {
+        "tags": ["AI Face Recognition (FR-12, FR-13, FR-14)"],
+        "summary": "Process Classroom Photos & Recognize Faces (FR-13)",
+        "description": "Detects faces in classroom photos, calculates cosine similarity with enrolled students, and generates tentative attendance.",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RecognizeRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Recognition results with present/absent status and similarity scores." },
+          "400": { "description": "No registered students with face data" }
+        }
+      }
+    },
+    "/api/sessions/{session_id}/save-attendance": {
+      "post": {
+        "tags": ["Attendance Finalization (FR-15, FR-16)"],
+        "summary": "Save Verified Attendance & Broadcast Live Notifications (FR-16)",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SaveAttendance" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Attendance saved and live WebSocket notifications sent." }
+        }
+      }
+    },
+    "/api/sessions/{session_id}/export": {
+      "get": {
+        "tags": ["Attendance Reporting"],
+        "summary": "Export Session Attendance as CSV",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "CSV attachment file" }
+        }
+      }
+    },
+    "/api/admin/teachers": {
+      "get": {
+        "tags": ["Administrative Functions (FR-04, FR-21, FR-22, FR-23)"],
+        "summary": "List Teacher Registrations",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["pending", "approved", "rejected"] } }
+        ],
+        "responses": {
+          "200": { "description": "List of teachers" },
+          "403": { "description": "Admin access required" }
+        }
+      }
+    },
+    "/api/admin/teachers/{teacher_id}/approve": {
+      "post": {
+        "tags": ["Administrative Functions (FR-04, FR-21, FR-22, FR-23)"],
+        "summary": "Approve Teacher Registration (FR-04)",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "teacher_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Teacher approved. Default password 'Teacher@123' issued." }
+        }
+      }
+    },
+    "/api/admin/teachers/{teacher_id}/reject": {
+      "post": {
+        "tags": ["Administrative Functions (FR-04, FR-21, FR-22, FR-23)"],
+        "summary": "Reject Teacher Registration (FR-04)",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "teacher_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Teacher registration rejected." }
+        }
+      }
+    },
+    "/api/admin/students": {
+      "get": {
+        "tags": ["Administrative Functions (FR-04, FR-21, FR-22, FR-23)"],
+        "summary": "List & Filter Students (FR-21)",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "semester", "in": "query", "schema": { "type": "string" } },
+          { "name": "division", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "List of students" }
+        }
+      }
+    }
+  }
+}

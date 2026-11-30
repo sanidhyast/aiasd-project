@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Attendance System - Login Test & Edge Cases Console</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      background: rgba(37, 99, 235, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(37, 99, 235, 0.4);
+    }
+    .header-links {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .nav-btn {
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      background: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn:hover {
+      background: var(--card-border);
+    }
+    .nav-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .nav-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+    main {
+      flex: 1;
+      padding: 24px 32px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      border-color: var(--primary);
+    }
+    .password-wrapper {
+      position: relative;
+    }
+    .char-count {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .char-count.valid {
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.1);
+    }
+    .char-count.invalid {
+      color: #f87171;
+      background: rgba(248, 113, 113, 0.1);
+    }
+    .role-preview {
+      font-size: 0.8rem;
+      padding: 8px 12px;
+      background: #0f172a;
+      border-radius: 6px;
+      border-left: 3px solid var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-submit {
+      padding: 12px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-submit:hover {
+      background: var(--primary-hover);
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+      line-height: 1.4;
+    }
+    .alert.error {
+      display: block;
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+    }
+    .alert.success {
+      display: block;
+      background: rgba(22, 163, 74, 0.15);
+      border: 1px solid var(--success);
+      color: #86efac;
+    }
+    .alert.warning {
+      display: block;
+      background: rgba(217, 119, 6, 0.15);
+      border: 1px solid var(--warning);
+      color: #fde047;
+    }
+    /* Test cases grid */
+    .test-cases-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+    .test-case-item {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .test-case-item:hover {
+      border-color: var(--primary);
+      background: #172554;
+    }
+    .tc-info h4 {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tc-info p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .tc-badge {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .tc-badge.edge { background: #7c2d12; color: #fdba74; }
+    .tc-badge.valid { background: #14532d; color: #86efac; }
+    .tc-badge.admin { background: #581c87; color: #d8b4fe; }
+    .tc-badge.err { background: #7f1d1d; color: #fca5a5; }
+
+    /* Live Output Console */
+    .console-card {
+      grid-column: 1 / -1;
+      background: #020617;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .console-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    pre {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      padding: 16px;
+      border-radius: 8px;
+      color: #38bdf8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      max-height: 240px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>AI Attendance System</h1>
+      <span class="badge">SRS v1.0 Test Console</span>
+    </div>
+    <div class="header-links">
+      <a href="/docs" target="_blank" class="nav-btn primary">
+        <span>📘 Open /docs (Swagger UI)</span>
+      </a>
+      <a href="/docs.json" target="_blank" class="nav-btn">
+        <span>📄 OpenAPI JSON</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: Live Interactive Login Form -->
+    <section class="card">
+      <div class="card-title">
+        <span>Interactive Login Form</span>
+        <span class="badge" id="roleBadge">Role: Auto-detecting</span>
+      </div>
+
+      <div id="statusAlert" class="alert"></div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label for="identifier">
+            <span>Identifier (USN / Employee ID / ADMIN)</span>
+            <span style="font-size:0.75rem; color:var(--text-muted);">Case-Insensitive</span>
+          </label>
+          <input 
+            type="text" 
+            id="identifier" 
+            placeholder="e.g. 1AB21CS001, EMP101, or ADMIN" 
+            required 
+            autocomplete="off"
+            oninput="handleIdentifierInput(this.value)"
+          >
+        </div>
+
+        <div class="form-group" style="margin-top: 16px;">
+          <label for="password">
+            <span>Password</span>
+            <span id="charCount" class="char-count invalid">0 / 6 chars minimum</span>
+          </label>
+          <div class="password-wrapper">
+            <input 
+              type="password" 
+              id="password" 
+              placeholder="Enter password" 
+              required
+              oninput="handlePasswordInput(this.value)"
+            >
+          </div>
+        </div>
+
+        <div class="role-preview" style="margin-top: 16px;">
+          <span style="color:var(--text-muted);">Detected Identity:</span>
+          <strong id="detectedTargetText" style="color:#60a5fa;">Awaiting Input...</strong>
+        </div>
+
+        <button type="submit" class="btn-submit" style="margin-top: 24px;">
+          <span>Execute Authenticate Request</span>
+          <span>→</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Right: Test Cases & Edge Cases Quick Injector -->
+    <section class="card">
+      <div class="card-title">
+        <span>Presentation Test Cases & Edge Cases</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">Click any case to test</span>
+      </div>
+
+      <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;">
+        Click any scenario below to automatically inject test parameters, inspect the 6-character validation rule, role guards, and response payload:
+      </p>
+
+      <div class="test-cases-grid">
+        <!-- Edge Case 1: Less than 6 characters -->
+        <div class="test-case-item" onclick="injectTestCase('student_short_pass')">
+          <div class="tc-info">
+            <h4>
+              <span>⚠️ Edge Case: Password &lt; 6 Characters</span>
+              <span class="tc-badge edge">EDGE CASE</span>
+            </h4>
+            <p>USN: <code>1AB21CS001</code> | Password: <code>12345</code> (5 chars)</p>
+          </div>
+          <span class="badge" style="background:#451a03; color:#fdba74;">Inject</span>
+        </div>
+
+        <!-- Edge Case 2: Empty Password -->
+        <div class="test-case-item" onclick="injectTestCase('empty_pass')">
+          <div class="tc-info">
+            <h4>
+              <span>⚠️ Edge Case: Empty Password Field</span>
+              <span class="tc-badge edge">EDGE CASE</span>
+            </h4>
+            <p>USN: <code>1AB21CS001</code> | Password: <code>[EMPTY]</code></p>
+          </div>
+          <span class="badge" style="background:#451a03; color:#fdba74;">Inject</span>
+        </div>
+
+        <!-- Edge Case 3: Admin Special 5-char Fixed Password -->
+        <div class="test-case-item" onclick="injectTestCase('admin_success')">
+          <div class="tc-info">
+            <h4>
+              <span>👑 Admin Fixed Login (ADMIN / 12345)</span>
+              <span class="tc-badge admin">ADMIN</span>
+            </h4>
+            <p>Fixed admin credential bypass rule from SRS FR-01/FR-05</p>
+          </div>
+          <span class="badge">Inject</span>
+        </div>
+
+        <!-- Edge Case 4: Student Valid Login -->
+        <div class="test-case-item" onclick="injectTestCase('student_success')">
+          <div class="tc-info">
+            <h4>
+              <span>🎓 Student Valid Login (6+ Chars)</span>
+              <span class="tc-badge valid">STUDENT</span>
+            </h4>
+            <p>USN: <code>1AB21CS001</code> | Password: <code>Student@123</code> (11 chars)</p>
+          </div>
+          <span class="badge">Inject</span>
+        </div>
+
+        <!-- Edge Case 5: Case-Insensitivity Verification -->
+        <div class="test-case-item" onclick="injectTestCase('case_insensitive')">
+          <div class="tc-info">
+            <h4>
+              <span>🔤 Case-Insensitivity Check (lowercased usn)</span>
+              <span class="tc-badge valid">EDGE CASE</span>
+            </h4>
+            <p>Input: <code>1ab21cs001</code> -> Auto-converts to <code>1AB21CS001</code></p>
+          </div>
+          <span class="badge">Inject</span>
+        </div>
+
+        <!-- Edge Case 6: Teacher Approved Login -->
+        <div class="test-case-item" onclick="injectTestCase('teacher_success')">
+          <div class="tc-info">
+            <h4>
+              <span>👨‍🏫 Teacher Login with Default Password</span>
+              <span class="tc-badge valid">TEACHER</span>
+            </h4>
+            <p>Emp ID: <code>EMP101</code> | Password: <code>Teacher@123</code> (11 chars)</p>
+          </div>
+          <span class="badge">Inject</span>
+        </div>
+
+        <!-- Edge Case 7: Teacher Pending Approval (403 Expected) -->
+        <div class="test-case-item" onclick="injectTestCase('teacher_pending')">
+          <div class="tc-info">
+            <h4>
+              <span>⛔ Teacher Pending Admin Approval (403)</span>
+              <span class="tc-badge err">STATUS GUARD</span>
+            </h4>
+            <p>Emp ID: <code>EMP999</code> | Expected: <code>403 Account pending</code></p>
+          </div>
+          <span class="badge" style="background:#450a0a; color:#fca5a5;">Inject</span>
+        </div>
+
+        <!-- Edge Case 8: Non-Existent Account (401 Expected) -->
+        <div class="test-case-item" onclick="injectTestCase('wrong_credentials')">
+          <div class="tc-info">
+            <h4>
+              <span>❌ Non-Existent / Invalid Credentials (401)</span>
+              <span class="tc-badge err">SECURITY</span>
+            </h4>
+            <p>USN: <code>UNKNOWN999</code> | Expected: <code>401 Invalid credentials</code></p>
+          </div>
+          <span class="badge" style="background:#450a0a; color:#fca5a5;">Inject</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom: Live HTTP Request & Response Inspector -->
+    <section class="console-card">
+      <div class="console-title">
+        <span>Live HTTP Request & Response Inspector</span>
+        <span id="httpStatusBadge" class="badge" style="background:#334155; color:#94a3b8;">Awaiting Request</span>
+      </div>
+      <pre id="consoleOutput">// Click any test case above or click "Execute Authenticate Request"
+// The live request and response payload will appear here in real-time.</pre>
+    </section>
+  </main>
+
+  <script>
+    const testCases = {
+      student_short_pass: {
+        identifier: "1AB21CS001",
+        password: "12345",
+        description: "Password is only 5 characters (fails 6-char minimum requirement)"
+      },
+      empty_pass: {
+        identifier: "1AB21CS001",
+        password: "",
+        description: "Empty password field validation"
+      },
+      admin_success: {
+        identifier: "ADMIN",
+        password: "12345",
+        description: "Fixed System Administrator credentials"
+      },
+      student_success: {
+        identifier: "1AB21CS001",
+        password: "Student@123",
+        description: "Valid enrolled student account with 11-char password"
+      },
+      case_insensitive: {
+        identifier: "1ab21cs001",
+        password: "Student@123",
+        description: "Lowercased USN input to verify server uppercase normalization"
+      },
+      teacher_success: {
+        identifier: "EMP101",
+        password: "Teacher@123",
+        description: "Approved teacher account with default Teacher@123 password"
+      },
+      teacher_pending: {
+        identifier: "EMP999",
+        password: "Teacher@123",
+        description: "Teacher account awaiting admin approval (SRS FR-04)"
+      },
+      wrong_credentials: {
+        identifier: "UNKNOWN999",
+        password: "WrongPassword@123",
+        description: "Invalid credentials returning HTTP 401"
+      }
+    };
+
+    function handleIdentifierInput(val) {
+      const trimmed = val.trim();
+      const upper = trimmed.toUpperCase();
+      const targetText = document.getElementById('detectedTargetText');
+      const roleBadge = document.getElementById('roleBadge');
+
+      if (!trimmed) {
+        targetText.textContent = 'Awaiting Input...';
+        targetText.style.color = '#60a5fa';
+        roleBadge.textContent = 'Role: Auto-detecting';
+        return;
+      }
+
+      if (upper === 'ADMIN') {
+        targetText.textContent = 'System Administrator (ADMIN)';
+        targetText.style.color = '#c084fc';
+        roleBadge.textContent = 'Admin Role';
+      } else if (upper.startsWith('EMP')) {
+        targetText.textContent = `Teacher (Employee ID: ${upper})`;
+        targetText.style.color = '#38bdf8';
+        roleBadge.textContent = 'Teacher Role';
+      } else {
+        targetText.textContent = `Student (USN: ${upper})`;
+        targetText.style.color = '#4ade80';
+        roleBadge.textContent = 'Student Role';
+      }
+    }
+
+    function handlePasswordInput(val) {
+      const countSpan = document.getElementById('charCount');
+      const len = val.length;
+      const ident = document.getElementById('identifier').value.trim().toUpperCase();
+
+      // Special case: Admin has fixed 5-char password "12345"
+      if (ident === 'ADMIN') {
+        countSpan.textContent = `${len} chars (Admin fixed password)`;
+        countSpan.className = 'char-count valid';
+        return;
+      }
+
+      countSpan.textContent = `${len} / 6 chars minimum`;
+      if (len >= 6) {
+        countSpan.className = 'char-count valid';
+      } else {
+        countSpan.className = 'char-count invalid';
+      }
+    }
+
+    function injectTestCase(key) {
+      const tc = testCases[key];
+      if (!tc) return;
+
+      const identInput = document.getElementById('identifier');
+      const passInput = document.getElementById('password');
+
+      identInput.value = tc.identifier;
+      passInput.value = tc.password;
+
+      handleIdentifierInput(tc.identifier);
+      handlePasswordInput(tc.password);
+
+      showAlert(`Injected: ${tc.description}`, 'warning');
+      executeLoginRequest(tc.identifier, tc.password, key);
+    }
+
+    function showAlert(msg, type) {
+      const alert = document.getElementById('statusAlert');
+      alert.textContent = msg;
+      alert.className = `alert ${type}`;
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('identifier').value.trim();
+      const password = document.getElementById('password').value;
+      executeLoginRequest(identifier, password);
+    }
+
+    async function executeLoginRequest(identifier, password, testCaseKey = '') {
+      const consolePre = document.getElementById('consoleOutput');
+      const statusBadge = document.getElementById('httpStatusBadge');
+
+      // Client-side Edge Case Check: Minimum 6 characters (except Admin)
+      const isShortPass = password.length > 0 && password.length < 6 && identifier.toUpperCase() !== 'ADMIN';
+      if (isShortPass) {
+        showAlert(`⚠️ Edge Case Triggered: Password is ${password.length} characters (SRS requirement: 6+ characters).`, 'error');
+      }
+
+      consolePre.textContent = `[HTTP REQUEST] POST /api/auth/login\n` +
+        `Timestamp: ${new Date().toISOString()}\n` +
+        `Request Body:\n` +
+        JSON.stringify({ identifier, password: password ? '••••••••' : '' }, null, 2) +
+        `\n\nSending request to backend server...`;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          statusBadge.textContent = `${res.status} OK`;
+          statusBadge.style.background = '#14532d';
+          statusBadge.style.color = '#86efac';
+          showAlert(`✓ Authentication Successful! Logged in as: ${data.user?.name} (${data.user?.role})`, 'success');
+        } else if (res.status === 403) {
+          statusBadge.textContent = `${res.status} Forbidden`;
+          statusBadge.style.background = '#450a0a';
+          statusBadge.style.color = '#fca5a5';
+          showAlert(`⛔ Access Denied (403): ${data.detail || 'Account pending admin approval'}`, 'error');
+        } else if (res.status === 401) {
+          statusBadge.textContent = `${res.status} Unauthorized`;
+          statusBadge.style.background = '#450a0a';
+          statusBadge.style.color = '#fca5a5';
+          showAlert(`❌ Authentication Failed (401): ${data.detail || 'Invalid credentials'}`, 'error');
+        } else {
+          statusBadge.textContent = `${res.status} Error`;
+          statusBadge.style.background = '#451a03';
+          statusBadge.style.color = '#fdba74';
+          showAlert(`HTTP ${res.status}: ${data.detail || 'Error'}`, 'warning');
+        }
+
+        consolePre.textContent = `[HTTP REQUEST] POST /api/auth/login\n` +
+          `Status: ${res.status} ${res.statusText}\n` +
+          `Time: ${new Date().toLocaleTimeString()}\n\n` +
+          `[RESPONSE HEADERS]\n` +
+          `Content-Type: application/json\n\n` +
+          `[RESPONSE BODY]\n` +
+          JSON.stringify(data, null, 2);
+
+      } catch (err) {
+        statusBadge.textContent = 'Network Error';
+        statusBadge.style.background = '#450a0a';
+        statusBadge.style.color = '#fca5a5';
+        showAlert(`Failed to connect to backend: ${err.message}. Make sure server is running on port 8000.`, 'error');
+        consolePre.textContent += `\n\n[ERROR]: ${err.message}`;
+      }
+    }
+  </script>
+</body>
+</html>
