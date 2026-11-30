@@ -225,12 +225,11 @@ async function runLiveDemoSuite() {
   // STEP 10: Swagger /docs Interactive Verification
   console.log('🔹 [STEP 10/10] Swagger UI Interactive Documentation (/docs)');
   console.log('   Swagger UI OpenAPI console is mounted and active.');
-  console.log('   URL to demonstrate to Ma\'am:');
+  console.log('   Documentation URLs:');
   console.log('   👉 http://localhost:8000/docs');
   console.log('   👉 http://localhost:8000/docs.json\n');
 
   printHeader('ALL 10 DEMO TEST SCENARIOS COMPLETED SUCCESSFULLY (100% PASS)');
-  console.log('Ready for live college presentation and Ma\'am review!\n');
 }
 
 runLiveDemoSuite().catch(console.error);
