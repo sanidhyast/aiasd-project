@@ -1,0 +1,8 @@
+# Semgrep ignore file
+node_modules/
+*.docx
+*.min.js
+*.bundle.js
+coverage/
+.git/
+package-lock.json

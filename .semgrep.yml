@@ -1,0 +1,41 @@
+rules:
+  - id: verify-jwt-algorithm-specified
+    patterns:
+      - pattern: jwt.verify($TOKEN, $SECRET, ...)
+    message: "Ensure JWT verification explicitly specifies allowed algorithms (HS256) to prevent algorithm confusion attacks."
+    languages: [javascript]
+    severity: WARNING
+    metadata:
+      cwe: "CWE-347: Improper Verification of Cryptographic Signature"
+      owasp: "A02:2021 - Cryptographic Failures"
+
+  - id: prevent-plaintext-password-storage
+    patterns:
+      - pattern: |
+          $COLL.insertOne({..., password: $PW, ...})
+    message: "Potential plaintext password storage detected. Always hash passwords with bcrypt before saving."
+    languages: [javascript]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-256: Plaintext Storage of a Password"
+      owasp: "A02:2021 - Cryptographic Failures"
+
+  - id: enforce-face-recognition-threshold-operator
+    patterns:
+      - pattern: |
+          if ($MATCH.similarity <= $THRESHOLD) { ... }
+    message: "Biometric equality edge case: threshold comparison should be '<' so exact threshold matches pass."
+    languages: [javascript]
+    severity: WARNING
+    metadata:
+      category: business-logic-flaw
+
+  - id: check-session-state-validation
+    patterns:
+      - pattern: |
+          if ($SESSION.status !== 'open') { ... }
+    message: "Attendance session state machine verification guard."
+    languages: [javascript]
+    severity: INFO
+    metadata:
+      category: state-machine-check
